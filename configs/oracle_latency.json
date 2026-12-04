@@ -1,0 +1,98 @@
+{
+ "name": "oracle_latency",
+ "description": "Oracle plan content and completion timing: reactive vs. PR-duration vs. PR-deadline (65 s deadline) at 3/6/20 s planner latency, 350 test scenarios.",
+ "episodes": "0-49",
+ "max_steps": 4000,
+ "dataset": "test",
+ "placement": {
+  "node": {
+   "gpus": [
+    0
+   ],
+   "per_gpu": 2,
+   "tasks": [
+    "BinFill",
+    "ButtonUnmaskSwap",
+    "PatternLock",
+    "PickXtimes",
+    "RouteStick",
+    "SwingXtimes",
+    "VideoUnmaskSwap"
+   ]
+  }
+ },
+ "configs": [
+  {
+   "id": "L3_reactive",
+   "latency_s": 3,
+   "wait": "hold",
+   "trigger": "on-done-oracle",
+   "vla_seed": 42,
+   "args": ""
+  },
+  {
+   "id": "L3_pr_duration",
+   "latency_s": 3,
+   "wait": "hold",
+   "trigger": "on-done-oracle",
+   "vla_seed": 42,
+   "args": "--prefetch lookup --prefetch-table ${S15_ROOT}/s15-latency/tables/durations.json --prefetch-q 0 --prefetch-horizon adaptive --extra-s-per-subgoal 0.3 --reground-s 0.3"
+  },
+  {
+   "id": "L3_pr_deadline",
+   "latency_s": 3,
+   "wait": "hold",
+   "trigger": "on-done-oracle",
+   "vla_seed": 42,
+   "args": "--prefetch lookup --prefetch-table ${S15_ROOT}/s15-latency/tables/durations.json --prefetch-q 0 --prefetch-horizon 16 --extra-s-per-subgoal 0.3 --reground-s 0.3 --acc-table ${S15_ROOT}/s15-latency/tables/acc_oracle.json --now-table ${S15_ROOT}/s15-latency/tables/now_synth.json --n-table ${S15_ROOT}/s15-latency/tables/n_tasks.json --deadline-s 65"
+  },
+  {
+   "id": "L6_reactive",
+   "latency_s": 6,
+   "wait": "hold",
+   "trigger": "on-done-oracle",
+   "vla_seed": 42,
+   "args": ""
+  },
+  {
+   "id": "L6_pr_duration",
+   "latency_s": 6,
+   "wait": "hold",
+   "trigger": "on-done-oracle",
+   "vla_seed": 42,
+   "args": "--prefetch lookup --prefetch-table ${S15_ROOT}/s15-latency/tables/durations.json --prefetch-q 0 --prefetch-horizon adaptive --extra-s-per-subgoal 0.3 --reground-s 0.3"
+  },
+  {
+   "id": "L6_pr_deadline",
+   "latency_s": 6,
+   "wait": "hold",
+   "trigger": "on-done-oracle",
+   "vla_seed": 42,
+   "args": "--prefetch lookup --prefetch-table ${S15_ROOT}/s15-latency/tables/durations.json --prefetch-q 0 --prefetch-horizon 16 --extra-s-per-subgoal 0.3 --reground-s 0.3 --acc-table ${S15_ROOT}/s15-latency/tables/acc_oracle.json --now-table ${S15_ROOT}/s15-latency/tables/now_synth.json --n-table ${S15_ROOT}/s15-latency/tables/n_tasks.json --deadline-s 65"
+  },
+  {
+   "id": "L20_reactive",
+   "latency_s": 20,
+   "wait": "hold",
+   "trigger": "on-done-oracle",
+   "vla_seed": 42,
+   "args": ""
+  },
+  {
+   "id": "L20_pr_duration",
+   "latency_s": 20,
+   "wait": "hold",
+   "trigger": "on-done-oracle",
+   "vla_seed": 42,
+   "args": "--prefetch lookup --prefetch-table ${S15_ROOT}/s15-latency/tables/durations.json --prefetch-q 0 --prefetch-horizon adaptive --extra-s-per-subgoal 0.3 --reground-s 0.3"
+  },
+  {
+   "id": "L20_pr_deadline",
+   "latency_s": 20,
+   "wait": "hold",
+   "trigger": "on-done-oracle",
+   "vla_seed": 42,
+   "args": "--prefetch lookup --prefetch-table ${S15_ROOT}/s15-latency/tables/durations.json --prefetch-q 0 --prefetch-horizon 16 --extra-s-per-subgoal 0.3 --reground-s 0.3 --acc-table ${S15_ROOT}/s15-latency/tables/acc_oracle.json --now-table ${S15_ROOT}/s15-latency/tables/now_synth.json --n-table ${S15_ROOT}/s15-latency/tables/n_tasks.json --deadline-s 65"
+  }
+ ]
+}

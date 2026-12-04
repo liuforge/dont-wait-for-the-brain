@@ -1,0 +1,74 @@
+{
+ "name": "planner_8b",
+ "description": "Zero-shot Qwen3-VL-8B planner (served by scripts/serve_vlm.sh on port 8300) with simulator coordinates and oracle completion timing: reactive vs. PR-deadline (65/200 s deadline) at 6/20 s latency.",
+ "episodes": "0-49",
+ "max_steps": 4000,
+ "dataset": "test",
+ "placement": {
+  "node": {
+   "gpus": [
+    0
+   ],
+   "per_gpu": 2,
+   "tasks": [
+    "BinFill",
+    "ButtonUnmaskSwap",
+    "PatternLock",
+    "PickXtimes",
+    "RouteStick",
+    "SwingXtimes",
+    "VideoUnmaskSwap"
+   ]
+  }
+ },
+ "configs": [
+  {
+   "id": "P6_reactive",
+   "latency_s": 6,
+   "wait": "hold",
+   "trigger": "on-done-oracle",
+   "vla_seed": 42,
+   "args": "--planner vlm --vlm-port 8300 --vlm-vocab ${S15_ROOT}/s15-latency/tables/vocab.json"
+  },
+  {
+   "id": "P6_pr_deadline_dl65",
+   "latency_s": 6,
+   "wait": "hold",
+   "trigger": "on-done-oracle",
+   "vla_seed": 42,
+   "args": "--planner vlm --vlm-port 8300 --vlm-vocab ${S15_ROOT}/s15-latency/tables/vocab.json --prefetch lookup --prefetch-table ${S15_ROOT}/s15-latency/tables/durations_ext.json --prefetch-q 0 --prefetch-horizon 16 --extra-s-per-subgoal 0.3 --reground-s 0.3 --acc-table ${S15_ROOT}/s15-latency/tables/acc_8b.json --now-table ${S15_ROOT}/s15-latency/tables/now_8b.json --n-table ${S15_ROOT}/s15-latency/tables/n_tasks.json --deadline-s 65"
+  },
+  {
+   "id": "P6_pr_deadline_dl200",
+   "latency_s": 6,
+   "wait": "hold",
+   "trigger": "on-done-oracle",
+   "vla_seed": 42,
+   "args": "--planner vlm --vlm-port 8300 --vlm-vocab ${S15_ROOT}/s15-latency/tables/vocab.json --prefetch lookup --prefetch-table ${S15_ROOT}/s15-latency/tables/durations_ext.json --prefetch-q 0 --prefetch-horizon 16 --extra-s-per-subgoal 0.3 --reground-s 0.3 --acc-table ${S15_ROOT}/s15-latency/tables/acc_8b.json --now-table ${S15_ROOT}/s15-latency/tables/now_8b.json --n-table ${S15_ROOT}/s15-latency/tables/n_tasks.json --deadline-s 200"
+  },
+  {
+   "id": "P20_reactive",
+   "latency_s": 20,
+   "wait": "hold",
+   "trigger": "on-done-oracle",
+   "vla_seed": 42,
+   "args": "--planner vlm --vlm-port 8300 --vlm-vocab ${S15_ROOT}/s15-latency/tables/vocab.json"
+  },
+  {
+   "id": "P20_pr_deadline_dl65",
+   "latency_s": 20,
+   "wait": "hold",
+   "trigger": "on-done-oracle",
+   "vla_seed": 42,
+   "args": "--planner vlm --vlm-port 8300 --vlm-vocab ${S15_ROOT}/s15-latency/tables/vocab.json --prefetch lookup --prefetch-table ${S15_ROOT}/s15-latency/tables/durations_ext.json --prefetch-q 0 --prefetch-horizon 16 --extra-s-per-subgoal 0.3 --reground-s 0.3 --acc-table ${S15_ROOT}/s15-latency/tables/acc_8b.json --now-table ${S15_ROOT}/s15-latency/tables/now_8b.json --n-table ${S15_ROOT}/s15-latency/tables/n_tasks.json --deadline-s 65"
+  },
+  {
+   "id": "P20_pr_deadline_dl200",
+   "latency_s": 20,
+   "wait": "hold",
+   "trigger": "on-done-oracle",
+   "vla_seed": 42,
+   "args": "--planner vlm --vlm-port 8300 --vlm-vocab ${S15_ROOT}/s15-latency/tables/vocab.json --prefetch lookup --prefetch-table ${S15_ROOT}/s15-latency/tables/durations_ext.json --prefetch-q 0 --prefetch-horizon 16 --extra-s-per-subgoal 0.3 --reground-s 0.3 --acc-table ${S15_ROOT}/s15-latency/tables/acc_8b.json --now-table ${S15_ROOT}/s15-latency/tables/now_8b.json --n-table ${S15_ROOT}/s15-latency/tables/n_tasks.json --deadline-s 200"
+  }
+ ]
+}

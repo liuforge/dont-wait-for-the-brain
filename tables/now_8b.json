@@ -1,0 +1,32 @@
+{
+ "BinFill": {
+  "k0": 0.9,
+  "k1": 1,
+  "k2": 0.837
+ },
+ "ButtonUnmaskSwap": {
+  "k0": 1,
+  "k1": 1,
+  "k2": 0.656
+ },
+ "PatternLock": {
+  "k2": 0.178
+ },
+ "PickXtimes": {
+  "k0": 0.704,
+  "k1": 1,
+  "k2": 1
+ },
+ "RouteStick": {
+  "k2": 0.149
+ },
+ "SwingXtimes": {
+  "k0": 1,
+  "k1": 1,
+  "k2": 0.984
+ },
+ "VideoUnmaskSwap": {
+  "k1": 1,
+  "k2": 0.925
+ }
+}

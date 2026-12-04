@@ -1,0 +1,187 @@
+---
+# Browser tab and link-preview card. The title shown on the page is set on the Header component below.
+title: "Don't Wait for the Brain: Latency-Aware Plan Prefetching and Re-grounding for Hierarchical VLA Agents"
+theme: light
+favicon: favicon.svg
+description: "A training-free scheduler that keeps a fast VLA policy working while a slow planner thinks: request plans early, plan only as far as the planner knows, and re-ground cached plans on the current image."
+thumbnail: thumbnail.png
+---
+
+import Header from "./components/Header.astro";
+import HighlightedSection from "./components/HighlightedSection.astro";
+import Figure from "./components/Figure.astro";
+import Picture from "./components/Picture.astro";
+import Wide from "./components/Wide.astro";
+import Video from "./components/Video.astro";
+import { DeploymentExplorer } from "./components/DeploymentExplorer.tsx";
+
+import figTeaser from "./assets/fig_teaser.png";
+import figTransfer from "./assets/fig_transfer.png";
+import figOracle from "./assets/fig_oracle.png";
+import compareVideo from "./assets/compare.mp4";
+
+<Header
+  title="Don't Wait for the Brain: Latency-Aware Plan Prefetching and Re-grounding for Hierarchical VLA Agents"
+  logos={[
+    { src: "logos/scau.svg", alt: "South China Agricultural University" },
+    { src: "logos/uestc.svg", alt: "University of Electronic Science and Technology of China, Zhongshan Institute" },
+    { src: "logos/sut.svg", alt: "Suzhou University of Technology" },
+    { src: "logos/sztu.svg", alt: "Shenzhen Technology University" },
+    { src: "logos/uow.svg", alt: "University of Wollongong" },
+  ]}
+  authors={[
+    { name: "Junyan Liu", notes: ["1"] },
+    { name: "Cheng Peng", notes: ["2", "*"] },
+    { name: "Song Hu", notes: ["3"] },
+    { name: "Kun Zou", notes: ["2"] },
+    { name: "Peijie Huang", notes: ["1"] },
+    { name: "Bowen Zhang", notes: ["4"] },
+    { name: "Ah Chung Tsoi", notes: ["5"] },
+  ]}
+  notes={[
+    { symbol: "1", text: "South China Agricultural University" },
+    { symbol: "2", text: "UESTC, Zhongshan Institute" },
+    { symbol: "3", text: "Suzhou University of Technology" },
+    { symbol: "4", text: "Shenzhen Technology University" },
+    { symbol: "5", text: "University of Wollongong" },
+    { symbol: "*", text: "Corresponding author" },
+  ]}
+  links={[
+    { name: "Paper", url: "dont-wait-for-the-brain.pdf", icon: "ri:file-pdf-2-line" },
+    // TODO: add { name: "arXiv", url: "https://arxiv.org/abs/XXXX.XXXXX", icon: "academicons:arxiv" } once the ID is assigned
+    { name: "Code", url: "https://github.com/liuforge/dont-wait-for-the-brain", icon: "ri:github-line" },
+  ]}
+/>
+
+<Wide>
+  <Figure>
+    <Picture slot="figure" src={figTeaser} alt="Left: information flow of PR-deadline from planner through a plan cache, re-grounding and adoption to the VLA. Right: a ButtonUnmaskSwap episode in which the containers swap while a prefetched plan is in flight and re-grounding finds the correct container." priority />
+    <Fragment slot="caption">
+      A slow planner fills a plan cache ahead of time; each cached subgoal is re-grounded on the current image when adopted.
+      Right: the containers swap while a prefetched plan is in flight, and re-grounding (○) replaces the stale target (×).
+    </Fragment>
+  </Figure>
+</Wide>
+
+<Wide>
+  <Figure>
+    <div slot="figure" class="w-full max-w-[70rem]"><Video src={compareVideo} /></div>
+    <Fragment slot="caption">
+      The same ButtonUnmaskSwap test episode with a 6&nbsp;s planner, replayed in simulation under both schedulers (2× speed,
+      oracle plan text). Reactive waits 6&nbsp;s at every subtask boundary and finishes after the 65&nbsp;s deadline;
+      PR-deadline prefetches subgoals 1–4 in one request, re-grounds the three plans it adopts from the cache (two were stale) and finishes
+      at 40.1&nbsp;s.
+    </Fragment>
+  </Figure>
+</Wide>
+
+<HighlightedSection>
+
+## Abstract
+
+Hierarchical robot agents pair a slow vision-language planner with a fast vision-language-action (VLA) policy. If the robot
+waits for each plan, planner latency multiplies completion time; if it plans ahead, cached plans carry stale coordinates and
+lookahead the planner does not yet know. We present a scheduler that needs no retraining of planner or VLA and requests plans
+before they are needed, chooses how far ahead to plan from the planner's lookahead accuracy, the remaining time and the
+latency, and re-grounds cached subgoals on the current image at adoption. A strong alternative is to select a fixed rule for
+each deployment condition on validation. In closed-loop simulation on a manipulation benchmark with injected latency, our
+scheduler matches such a selector with real planners without the per-condition search (the selector is up to 6 points better
+with a synthetic planner); when latency or deadline change after selection, the frozen selected rule falls behind in 15 of 18
+transfers, by up to 38 points after a latency change and 12 after a deadline change, while the scheduler adapts at run time.
+With learned planner, grounder and completion detector and measured computation, the gain persists for a 17.6 s reasoning
+planner (on-time success 2.9% to 9.7%); no statistically significant improvement was observed with the 1.4 s local planner.
+Absolute success with fully learned components remains low.
+
+</HighlightedSection>
+
+<div class="key-numbers not-prose">
+  <div><div class="num">20% → 81%</div><div class="lbl">on-time success at 20&nbsp;s latency (oracle plan content)</div></div>
+  <div><div class="num">≤ 6 pp</div><div class="lbl">largest gap to the best rule over 11 conditions, no per-condition search</div></div>
+  <div><div class="num">15 / 18</div><div class="lbl">transfers in which a frozen selected rule falls significantly behind</div></div>
+  <div><div class="num">2.9% → 9.7%</div><div class="lbl">on-time success with a 17.6&nbsp;s reasoning planner</div></div>
+</div>
+
+## Method
+
+A training-free layer between planner and VLA makes three decisions:
+
+1. **When to request:** as soon as the current subtask could end before a request issued now returns (from subtask-duration
+   quantiles).
+2. **How far ahead:** only as far as the planner's lookahead is at least as accurate as asking later, unless waiting would
+   miss the deadline (below).
+3. **How to adopt a cached plan:** keep its text and re-ground its coordinates on the current image (0.3&nbsp;s).
+
+$$
+H(k, t) = \max\bigl\{J : a(k, j) \ge b_{k+j}\ \forall j \le J\bigr\},\quad
+b_{k'} = \begin{cases} a_{\mathrm{now}}(k') & P_{\mathrm{on}}(k, t) \ge \tfrac12,\\ \min\bigl(\tfrac12,\, a_{\mathrm{now}}(k')\bigr) & \text{otherwise,}\end{cases}
+$$
+
+where $a(k, j)$ is the accuracy of the $j$-th lookahead subgoal requested during subtask $k$, $a_{\mathrm{now}}$ the accuracy
+of asking at the subtask itself, and $P_{\mathrm{on}}$ the probability that waiting for each plan still meets the deadline.
+
+## Results
+
+All closed-loop experiments run in simulation on [RoboMME](https://github.com/RoboMME/robomme_benchmark) (350 test
+scenarios) with the MME-VLA policy; comparisons are paired, brackets are 95% intervals. *@1300* is success within the 65&nbsp;s
+deadline, *@4000* within the 200&nbsp;s budget.
+
+<div class="not-prose overflow-x-auto my-8">
+<table class="paper">
+  <thead>
+    <tr><th>Success@4000 / @1300 (%)</th><th class="lat">L = 3 s</th><th class="lat">L = 6 s</th><th class="lat">L = 20 s</th></tr>
+  </thead>
+  <tbody>
+    <tr class="group"><td colspan="4">Re-implemented protocols</td></tr>
+    <tr><td>Official RoboMME</td><td>85 / 33</td><td>67 / 23</td><td>23 / 2</td></tr>
+    <tr><td>Astra-style</td><td>86 / 81</td><td>87 / 68</td><td>73 / 19</td></tr>
+    <tr class="group"><td colspan="4">Oracle completion timing</td></tr>
+    <tr><td>Reactive (hold)</td><td>92 / 89</td><td>91 / 74</td><td>77 / 20</td></tr>
+    <tr><td>Single-step prefetch</td><td>93 / 92</td><td>91 / 87</td><td>86 / 29</td></tr>
+    <tr class="ours"><td>PR-deadline</td><td>92 / 91†</td><td>91 / 90</td><td>90 / 81†</td></tr>
+  </tbody>
+</table>
+<p class="text-center text-sm text-zinc-500 mt-2">Oracle plan content, 1 VLA seed (excerpt of Table I in the paper). †: plan-all run; under oracle text PR-deadline makes the same decisions.</p>
+</div>
+
+**With a real planner**, lookahead is reliable early (the 8B planner is right in all 1600 first-subtask requests) but only
+1–60% right mid-episode, so no fixed horizon is right everywhere. PR-deadline matches a rule selected for each condition on
+validation without that search, and when latency or deadline change after selection, the frozen rule falls behind:
+
+<Wide>
+  <Figure>
+    <Picture slot="figure" src={figTransfer} alt="Forest plot of paired differences in on-time success between PR-deadline and a frozen selected rule, for deadline changes, combined changes and latency changes." />
+    <Fragment slot="caption">
+      PR-deadline minus a frozen selected rule after a change of deadline (left) or latency (right); filled: 95% interval
+      excludes zero. Deadline-only transfers compare with keeping the original choice.
+    </Fragment>
+  </Figure>
+</Wide>
+
+**Replacing the oracles** with a real grounder, our completion detector or the Astra-on-RoboMME monitor keeps the gain; with
+no oracle at all, success@1300 at 20&nbsp;s rises from 2% to 13% (+11.1 [+8.0, +14.6]&nbsp;pp).
+
+<Figure>
+  <div slot="figure" class="mx-auto w-full max-w-[34rem]">
+    <Picture src={figOracle} alt="Matrix of paired gains in success@1300 over reactive at 3, 6 and 20 s latency as oracle components are replaced by a real planner, a learned detector and the Astra monitor." />
+  </div>
+  <Fragment slot="caption">Paired Δsuccess@1300 (pp) over reactive as oracles are replaced; filled: 95% interval excludes zero.</Fragment>
+</Figure>
+
+**What it saves.** On-time tasks per hour, estimated from the simulated episodes:
+
+<DeploymentExplorer client:visible />
+
+**Limits.** The gain needs planner latency that is long relative to subtasks (no significant change with a 1.4&nbsp;s local
+planner) and lookahead the planner can know. All closed-loop results are in simulation, on one benchmark and one VLA, and
+absolute success with fully learned components is low.
+
+## BibTeX
+
+```bibtex wrap
+@article{liu2027dontwait,
+  title   = {Don't Wait for the Brain: Latency-Aware Plan Prefetching and Re-grounding for Hierarchical VLA Agents},
+  author  = {Liu, Junyan and Peng, Cheng and Hu, Song and Zou, Kun and Huang, Peijie and Zhang, Bowen and Tsoi, Ah Chung},
+  journal = {arXiv preprint},
+  year    = {2027}
+}
+```
