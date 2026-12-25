@@ -3,7 +3,8 @@
 **Latency-Aware Plan Prefetching and Re-grounding for Hierarchical VLA Agents**
 
 [Project page](https://liuforge.github.io/dont-wait-for-the-brain/) ·
-[Paper (PDF)](website/public/dont-wait-for-the-brain.pdf) · arXiv: coming soon
+[Paper (PDF)](website/public/dont-wait-for-the-brain.pdf) ·
+[5-minute explainer video](https://liuforge.github.io/dont-wait-for-the-brain/#explainer) · arXiv: coming soon
 
 ![Teaser](assets/teaser.png)
 
@@ -102,7 +103,7 @@ runs with `scripts/build_tables.py`.
 ```bibtex
 @article{liu2027dontwait,
   title   = {Don't Wait for the Brain: Latency-Aware Plan Prefetching and Re-grounding for Hierarchical VLA Agents},
-  author  = {Liu, Junyan and Peng, Cheng and Hu, Song and Zou, Kun and Huang, Peijie and Zhang, Bowen and Tsoi, Ah Chung},
+  author  = {Liu, Junyan and Peng, Cheng and Hu, Song and Zou, Kun and Huang, Peijie and Zhang, Bowen and Peng, Xiaojiang and Tsoi, Ah Chung},
   journal = {arXiv preprint},
   year    = {2027}
 }

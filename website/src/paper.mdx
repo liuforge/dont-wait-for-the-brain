@@ -19,6 +19,7 @@ import figTeaser from "./assets/fig_teaser.png";
 import figTransfer from "./assets/fig_transfer.png";
 import figOracle from "./assets/fig_oracle.png";
 import compareVideo from "./assets/compare.mp4";
+import explainerVideo from "./assets/explainer.mp4";
 
 <Header
   title="Don't Wait for the Brain: Latency-Aware Plan Prefetching and Re-grounding for Hierarchical VLA Agents"
@@ -51,6 +52,7 @@ import compareVideo from "./assets/compare.mp4";
     { name: "Paper", url: "dont-wait-for-the-brain.pdf", icon: "ri:file-pdf-2-line" },
     // TODO: add { name: "arXiv", url: "https://arxiv.org/abs/XXXX.XXXXX", icon: "academicons:arxiv" } once the ID is assigned
     { name: "Code", url: "https://github.com/liuforge/dont-wait-for-the-brain", icon: "ri:github-line" },
+    { name: "Video", url: "#explainer", icon: "ri:video-line" },
   ]}
 />
 
@@ -72,6 +74,17 @@ import compareVideo from "./assets/compare.mp4";
       oracle plan text). Reactive waits 6&nbsp;s at every subtask boundary and finishes after the 65&nbsp;s deadline;
       PR-deadline prefetches subgoals 1–4 in one request, re-grounds the three plans it adopts from the cache (two were stale) and finishes
       at 40.1&nbsp;s.
+    </Fragment>
+  </Figure>
+</Wide>
+
+<Wide>
+  <Figure>
+    <div slot="figure" id="explainer" class="w-full max-w-[70rem]"><Video src={explainerVideo} autoplay={false} muted={false} loop={false} preload="metadata" /></div>
+    <Fragment slot="caption">
+      A 5-minute explainer of the paper (English narration, English and Chinese subtitles):
+      the problem, the three scheduling decisions, the experimental protocol and the main results.
+      <a href="explainer_subtitles_en_zh.srt">Subtitles (SRT)</a>.
     </Fragment>
   </Figure>
 </Wide>

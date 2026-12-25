@@ -1,0 +1,315 @@
+1
+00:00:00,500 --> 00:00:05,170
+Hi! In five minutes, I'll walk you through our paper, Don't Wait for the Brain.
+大家好！接下来五分钟，我带大家读我们的论文《Don't Wait for the Brain》。
+
+2
+00:00:05,170 --> 00:00:09,814
+It asks a simple question: what should a robot do while its planner is still thinking?
+它问了一个简单的问题：规划器还在思考时，机器人该做什么？
+
+3
+00:00:10,714 --> 00:00:13,392
+Many robots today are hierarchical.
+如今很多机器人系统都是分层的。
+
+4
+00:00:13,392 --> 00:00:19,214
+A slow vision-language planner, the brain, picks the next subgoal, like: pick up the green cube.
+一个较慢的视觉语言规划器，也就是“大脑”，决定下一个子目标，比如“拿起绿色方块”。
+
+5
+00:00:19,214 --> 00:00:23,308
+A fast VLA policy executes it, twenty times per second.
+一个快速的 VLA 策略负责执行，每秒 20 次。
+
+6
+00:00:23,308 --> 00:00:31,962
+In 2026, this pattern is everywhere: frontier planners driving VLAs, robot-use agents, even unified models like pi one.
+2026 年这种模式随处可见：前沿规划器驱动 VLA、Robot-Use Agent，甚至 π1 这样的统一模型。
+
+7
+00:00:31,962 --> 00:00:36,872
+The catch is that the smartest planners are slow, often twenty seconds or more per call.
+问题在于，最聪明的规划器都很慢，单次调用常常要 20 秒以上。
+
+8
+00:00:36,872 --> 00:00:42,164
+Yet benchmarks usually pause the simulation while the planner thinks, so this cost stays hidden.
+但评测通常在规划器思考时暂停仿真，所以这个代价被藏了起来。
+
+9
+00:00:43,064 --> 00:00:48,358
+So we let the world keep running, and injected planner latency into the RoboMME benchmark.
+所以我们让世界继续运行，在 RoboMME 基准中注入规划器延迟。
+
+10
+00:00:48,358 --> 00:00:50,028
+Two costs appear.
+出现了两种代价。
+
+11
+00:00:50,028 --> 00:00:53,354
+If the robot holds and waits, it pays a time tax.
+如果机器人停下来等，就要付“时间税”。
+
+12
+00:00:53,354 --> 00:00:59,944
+It needs 1.9 times the steps at three seconds of latency, and 5.9 times at twenty seconds.
+延迟 3 秒时需要 1.9 倍的步数，20 秒时需要 5.9 倍。
+
+13
+00:00:59,944 --> 00:01:03,822
+If it keeps executing its finished subgoal, it pays an error tax.
+如果它继续执行已经完成的子目标，就要付“错误税”。
+
+14
+00:01:03,822 --> 00:01:07,770
+Success drops from 92 to 60 percent at three seconds.
+3 秒延迟时，成功率从 92% 降到 60%。
+
+15
+00:01:08,670 --> 00:01:11,444
+Our answer is scheduling, not retraining.
+我们的答案是调度，而不是重新训练。
+
+16
+00:01:11,444 --> 00:01:16,498
+We add a small layer between the planner and the VLA, and treat both as black boxes.
+我们在规划器和 VLA 之间加一个小的调度层，把两者都当作黑盒。
+
+17
+00:01:16,498 --> 00:01:23,254
+It makes three decisions: when to request a plan, how far ahead to plan, and how to use a plan that arrives early.
+它做三个决定：何时请求计划、提前规划多远、以及如何使用提前到达的计划。
+
+18
+00:01:24,154 --> 00:01:26,352
+First, when to request.
+第一，何时请求。
+
+19
+00:01:26,352 --> 00:01:30,710
+From runs without latency, we learn how long each subtask usually takes.
+我们从无延迟的运行中，统计每个子任务通常需要多久。
+
+20
+00:01:30,710 --> 00:01:35,716
+As soon as the current subtask could end before a new answer returns, we send the request.
+一旦当前子任务可能在新答案返回前结束，就立即发出请求。
+
+21
+00:01:35,716 --> 00:01:41,104
+Asking early only costs a plan waiting in a cache. Asking late costs an idle robot.
+早问的代价只是计划在缓存里多等一会儿；晚问的代价是机器人闲着。
+
+22
+00:01:42,004 --> 00:01:45,882
+Second, how far ahead to plan. This is the subtle part.
+第二，提前规划多远。这是最微妙的部分。
+
+23
+00:01:45,882 --> 00:01:51,824
+Subtasks last only one to three seconds, so with long latency, one plan ahead is not enough.
+子任务只持续 1 到 3 秒，所以延迟很长时，只提前一步是不够的。
+
+24
+00:01:51,824 --> 00:01:55,342
+But a real planner is not equally reliable everywhere.
+但真实的规划器并不是处处可靠。
+
+25
+00:01:55,342 --> 00:02:01,620
+At the start of a task, our 8B planner named the next subgoal correctly in all 1,600 requests.
+在任务开始时，我们的 8B 规划器在全部 1600 次请求中都正确给出了下一个子目标。
+
+26
+00:02:01,620 --> 00:02:05,930
+In mid-episode, its lookahead was right only 1 to 60 percent of the time.
+到了任务中途，它对后续步骤的预测只有 1% 到 60% 正确。
+
+27
+00:02:05,930 --> 00:02:10,960
+So our rule, PR-deadline, weighs what the planner knows now against what it would know later.
+所以我们的规则 PR-deadline，权衡规划器现在知道的和以后会知道的。
+
+28
+00:02:10,960 --> 00:02:16,038
+If waiting still meets the deadline, it plans only the steps it knows now as well as it would later.
+如果等待仍能赶上截止时间，就只规划那些“现在和以后一样有把握”的步骤。
+
+29
+00:02:16,038 --> 00:02:20,802
+If waiting would miss the deadline, it plans every step that is more likely right than wrong.
+如果等待会错过截止时间，就规划所有“对的可能性大于错”的步骤。
+
+30
+00:02:21,702 --> 00:02:24,332
+Third, what to do with an early plan.
+第三，如何使用提前到达的计划。
+
+31
+00:02:24,332 --> 00:02:29,290
+Its coordinates describe the scene at request time, and objects may have moved since then.
+它的坐标描述的是请求时刻的场景，而物体之后可能已经移动了。
+
+32
+00:02:29,290 --> 00:02:33,744
+So we keep the plan's text, and re-ground it on the current image when we adopt it.
+所以我们保留计划的文字，在采用时用当前图像重新定位。
+
+33
+00:02:33,744 --> 00:02:37,190
+That costs only a 0.3-second pause.
+这只需要暂停 0.3 秒。
+
+34
+00:02:37,190 --> 00:02:40,780
+Here, the containers were swapped while the request was in flight.
+在这个例子里，请求还在途中时，容器被交换了。
+
+35
+00:02:40,780 --> 00:02:44,368
+The cached target is wrong, and re-grounding finds the right one.
+缓存的目标是错的，重新定位找到了正确的那个。
+
+36
+00:02:45,268 --> 00:02:49,650
+Here is one test episode with six seconds of latency, at double speed.
+这是一个测试 episode，延迟 6 秒，两倍速播放。
+
+37
+00:02:49,650 --> 00:02:54,440
+On the left, the reactive robot waits for every plan. Beige marks the waiting.
+左边是“干等”的机器人，每个计划都要等，米色表示等待。
+
+38
+00:02:54,440 --> 00:03:04,368
+On the right, our scheduler requests plans early and re-grounds them, shown in teal.
+右边是我们的调度器，提前请求计划并重新定位，用青色表示。
+
+39
+00:03:04,368 --> 00:03:17,768
+Ours finishes in 40.1 seconds.
+我们的方案 40.1 秒就完成了。
+
+40
+00:03:17,768 --> 00:03:23,204
+Reactive needs 69.5 seconds, past the 65-second deadline.
+干等方案要 69.5 秒，超过了 65 秒的截止时间。
+
+41
+00:03:24,104 --> 00:03:25,678
+How did we test it?
+我们是怎么测试的？
+
+42
+00:03:25,678 --> 00:03:32,604
+We used seven RoboMME tasks, 350 test scenarios, and a frozen pi zero point five VLA.
+我们使用 RoboMME 的 7 个任务、350 个测试场景，以及冻结的 π0.5 VLA。
+
+43
+00:03:32,604 --> 00:03:37,754
+Latency ranged from 0.3 to 20 seconds, and the simulation never paused.
+延迟从 0.3 秒到 20 秒，仿真始终不暂停。
+
+44
+00:03:37,754 --> 00:03:43,336
+Every comparison is paired: same scenarios, same seeds, deterministic replay.
+所有比较都是配对的：相同场景、相同种子、确定性重放。
+
+45
+00:03:43,336 --> 00:03:46,254
+So any difference comes from the scheduler alone.
+因此任何差异都只来自调度器。
+
+46
+00:03:46,254 --> 00:03:52,148
+We first used oracle plans to isolate scheduling, then replaced each oracle with a real component.
+我们先用 oracle 计划来隔离调度的作用，再把每个 oracle 换成真实组件。
+
+47
+00:03:52,148 --> 00:03:55,712
+In total, we ran over 65,000 rollouts.
+总共运行了超过 65,000 次。
+
+48
+00:03:56,612 --> 00:04:03,994
+With oracle plan content, success within a 65-second deadline rises from 74 to 90 percent at six seconds.
+在 oracle 计划内容下，65 秒截止时间内的成功率，在 6 秒延迟时从 74% 提高到 90%。
+
+49
+00:04:03,994 --> 00:04:07,704
+At twenty seconds, it rises from 20 to 81 percent.
+在 20 秒延迟时，从 20% 提高到 81%。
+
+50
+00:04:07,704 --> 00:04:15,108
+A hold-matched control shows that, where cached plans are stale, the refreshed coordinates, not the pause, remove the success loss.
+一个停顿匹配的对照实验表明：在缓存计划过期的地方，消除成功率损失的是刷新坐标，而不是停顿本身。
+
+51
+00:04:16,008 --> 00:04:19,838
+With a real planner, no fixed planning horizon works everywhere.
+换成真实规划器后，没有哪个固定的规划深度能处处适用。
+
+52
+00:04:19,838 --> 00:04:28,084
+Across eleven conditions, fixed rules fall 17 to 44 points behind the best rule at worst. PR-deadline stays within 6.
+在 11 种条件下，固定规则最差时落后最优规则 17 到 44 个点，而 PR-deadline 始终在 6 个点以内。
+
+53
+00:04:28,084 --> 00:04:31,626
+A rule tuned on validation for each condition does as well.
+在验证集上为每种条件单独挑选的规则，效果同样好。
+
+54
+00:04:31,626 --> 00:04:39,750
+But when latency or deadline changes, PR-deadline beats that frozen rule in 15 of 18 transfers, by up to 38 points.
+但当延迟或截止时间改变时，PR-deadline 在 18 次迁移中有 15 次显著胜过这个冻结的规则，最多领先 38 个点。
+
+55
+00:04:40,650 --> 00:04:47,312
+With every oracle removed, the gain remains. At twenty seconds, success rises from 2 to 13 percent.
+去掉所有 oracle 后，收益依然存在：20 秒延迟时，成功率从 2% 提高到 13%。
+
+56
+00:04:47,312 --> 00:04:54,670
+With measured computation, a 17.6-second reasoning planner improves from 2.9 to 9.7 percent.
+计入真实计算成本后，17.6 秒的推理型规划器从 2.9% 提高到 9.7%。
+
+57
+00:04:54,670 --> 00:04:59,436
+But with a fast 1.4-second local planner, we saw no significant gain.
+但对于 1.4 秒的快速本地规划器，我们没有观察到显著提升。
+
+58
+00:04:59,436 --> 00:05:03,482
+Scheduling matters when latency is long compared with the subtasks.
+只有当延迟相对子任务较长时，调度才真正重要。
+
+59
+00:05:03,482 --> 00:05:08,414
+Absolute success with all learned components is still low, and we report that openly.
+全部使用学习组件时，绝对成功率仍然较低，我们如实报告了这一点。
+
+60
+00:05:09,314 --> 00:05:13,264
+To sum up: a slow planner does not have to mean a slow robot.
+总结一下：规划器慢，不一定意味着机器人慢。
+
+61
+00:05:13,264 --> 00:05:18,558
+Request early, plan as far as the planner truly knows, and re-ground before you act.
+提前请求，只规划规划器真正有把握的部分，行动前重新定位。
+
+62
+00:05:18,558 --> 00:05:25,844
+Faster models handle short latency. For slow, external brains, scheduling decides whether the robot finishes on time.
+更快的模型可以解决短延迟；而对于慢速的外部大脑，调度决定了机器人能否按时完成。
+
+63
+00:05:25,844 --> 00:05:29,744
+Code and videos are on our project page. Thanks for watching!
+代码和视频都在我们的项目主页上。感谢观看！
+

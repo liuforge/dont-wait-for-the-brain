@@ -99,7 +99,7 @@ are from simulation (RoboMME); real-robot behaviour depends on your completion s
 ```bibtex
 @article{liu2027dontwait,
   title   = {Don't Wait for the Brain: Latency-Aware Plan Prefetching and Re-grounding for Hierarchical VLA Agents},
-  author  = {Liu, Junyan and Peng, Cheng and Hu, Song and Zou, Kun and Huang, Peijie and Zhang, Bowen and Tsoi, Ah Chung},
+  author  = {Liu, Junyan and Peng, Cheng and Hu, Song and Zou, Kun and Huang, Peijie and Zhang, Bowen and Peng, Xiaojiang and Tsoi, Ah Chung},
   journal = {arXiv preprint},
   year    = {2027}
 }
