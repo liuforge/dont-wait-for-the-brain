@@ -13,7 +13,8 @@ authors = [{ name = "Junyan Liu" }]
 keywords = ["robotics", "vision-language-action", "scheduling", "latency", "embodied AI"]
 classifiers = [
   "Programming Language :: Python :: 3",
-  "License :: OSI Approved :: MIT License",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = []
@@ -32,4 +33,4 @@ Repository = "https://github.com/liuforge/dont-wait-for-the-brain"
 packages = ["src/nowait"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/nowait", "tests/test_nowait.py", "pyproject.toml", "LICENSE"]
+include = ["/src/nowait", "/tests/test_nowait_adapters.py", "/pyproject.toml", "/LICENSE"]
