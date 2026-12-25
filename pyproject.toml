@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dontwait"
+version = "0.1.0"
+description = "Latency-aware plan prefetching and re-grounding for hierarchical VLA agents (PR-deadline scheduler)"
+readme = "src/dontwait/README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [{ name = "Junyan Liu" }]
+keywords = ["robotics", "vision-language-action", "scheduling", "latency", "embodied AI"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+dontwait = "dontwait.cli:main"
+
+[project.urls]
+Homepage = "https://liuforge.github.io/dont-wait-for-the-brain/"
+Repository = "https://github.com/liuforge/dont-wait-for-the-brain"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dontwait"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/dontwait", "tests/test_dontwait.py", "pyproject.toml", "LICENSE"]
