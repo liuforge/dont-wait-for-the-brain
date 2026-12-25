@@ -216,3 +216,10 @@ def test_analyze_and_cli(tmp_path, capsys):
     tab = Tables.from_dir(tmp_path / "tab")
     assert tab.duration("a", 0)[1] == pytest.approx(3.45) and tab.n_subtasks["a"] == 3
     assert calibrate(eps).durations == tab.durations
+
+
+def test_reground_timeout_adopts_cached_plan():
+    t, s = run("deadline", deadline=65, reground=5.0, reground_timeout=1.0)
+    adopts = [e for e in s.events if e["event"] == "adopt" and e.get("timeout")]
+    assert len(adopts) == 2                                       # both cached adoptions fell back after 1 s
+    assert t == pytest.approx(19.2 + 2 * (1.0 - 0.3), abs=0.25)   # 1 s timeout (+1 control step) instead of 0.3 s

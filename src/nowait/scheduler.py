@@ -56,13 +56,15 @@ class Scheduler:
         grounder: ``grounder(obs, subgoal) -> subgoal`` refreshing a cached plan on the current image; None skips it.
         extra_per_subgoal: extra planner time per additional subgoal in one request (s).
         watchdog: if set, treat subtask k as done after ``watchdog * q90`` of its duration (missed completion signals).
+        reground_timeout: if set, adopt a cached plan without refreshing it when the grounder takes longer (s); a slow
+            VLM grounder otherwise makes the robot hold for its full latency at every switch.
         clock, executor: injectable for testing and simulation.
     """
 
     def __init__(self, planner: Planner, tables: Tables, task: str, *, latency: float, mode: str = "deadline",
                  deadline: float | None = None, grounder: Grounder | None = None, extra_per_subgoal: float = 0.0,
                  fixed: int = 1, max_horizon: int = 16, adapt_latency: bool = True, latency_ema: float = 0.3,
-                 watchdog: float | None = None, clock: Callable[[], float] = time.monotonic,
+                 watchdog: float | None = None, reground_timeout: float | None = None, clock: Callable[[], float] = time.monotonic,
                  executor: Executor | None = None):
         if mode not in ("deadline", "duration", "fixed", "reactive"):
             raise ValueError(f"unknown mode {mode!r}")
@@ -72,6 +74,7 @@ class Scheduler:
         self.latency, self.mode, self.deadline = float(latency), mode, deadline
         self.extra, self.fixed, self.max_horizon = extra_per_subgoal, fixed, max_horizon
         self.adapt_latency, self.latency_ema, self.watchdog = adapt_latency, latency_ema, watchdog
+        self.reground_timeout = reground_timeout
         self.clock = clock
         self._own_executor = executor is None
         self.executor = executor or ThreadPoolExecutor(max_workers=2, thread_name_prefix="nowait")
@@ -131,7 +134,7 @@ class Scheduler:
         self.t0: float | None = None
         self.sub_start = 0.0
         self._pending: Optional[tuple[Future, int, int, float, bool]] = None   # future, first index, num, t, prefetch?
-        self._regrounding: Optional[tuple[Future, float]] = None
+        self._regrounding: Optional[tuple[Future, float, Subgoal]] = None
         self._prefetched: set[int] = set()
 
     def _log(self, event: str, now: float, **kw) -> None:
@@ -203,13 +206,20 @@ class Scheduler:
             self.active = plan
             self._log("adopt", now, index=plan.index, cached=True)
             return
-        self._regrounding = (self.executor.submit(self.grounder, obs, plan), now)
+        self._regrounding = (self.executor.submit(self.grounder, obs, plan), now, plan)
         self._log("reground", now, index=plan.index)
 
     def _poll_reground(self, now: float) -> None:
-        if self._regrounding is None or not self._regrounding[0].done():
+        if self._regrounding is None:
             return
-        fut, _ = self._regrounding
+        fut, t_start, cached = self._regrounding
+        if not fut.done():
+            if self.reground_timeout is not None and now - t_start > self.reground_timeout:
+                self._regrounding = None             # too slow: go with the cached plan, ignore the late result
+                cached.index = self.k
+                self.active = cached
+                self._log("adopt", now, index=cached.index, cached=True, regrounded=False, timeout=True)
+            return
         self._regrounding = None
         plan = fut.result()
         plan.index = self.k
