@@ -20,11 +20,12 @@ policy and injected or measured planner latency.
 
 ## Use the scheduler on your own robot
 
-The scheduler is also packaged as a dependency-free Python library, `nowait` (`src/nowait/`), with plain-callable
+The scheduler is also packaged as a dependency-free Python library, [`nowait`](https://pypi.org/project/nowait/)
+(`src/nowait/`), with plain-callable
 interfaces for the planner, the grounder and the completion signal, and a command line for offline estimates:
 
 ```bash
-pip install .                                   # from this repository
+pip install nowait                              # or `pip install .` from this repository
 nowait analyze episodes.jsonl --latency 3 6 20   # how much planner waiting would prefetching remove?
 nowait calibrate episodes.jsonl --out tables/    # duration tables for the scheduler
 ```
