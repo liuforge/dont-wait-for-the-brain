@@ -20,23 +20,23 @@ policy and injected or measured planner latency.
 
 ## Use the scheduler on your own robot
 
-The scheduler is also packaged as a dependency-free Python library, `dontwait` (`src/dontwait/`), with plain-callable
+The scheduler is also packaged as a dependency-free Python library, `nowait` (`src/nowait/`), with plain-callable
 interfaces for the planner, the grounder and the completion signal, and a command line for offline estimates:
 
 ```bash
 pip install .                                   # from this repository
-dontwait analyze episodes.jsonl --latency 3 6 20   # how much planner waiting would prefetching remove?
-dontwait calibrate episodes.jsonl --out tables/    # duration tables for the scheduler
+nowait analyze episodes.jsonl --latency 3 6 20   # how much planner waiting would prefetching remove?
+nowait calibrate episodes.jsonl --out tables/    # duration tables for the scheduler
 ```
 
-See [`src/dontwait/README.md`](src/dontwait/README.md) for the control-loop API. `tests/test_dontwait.py` checks that
+See [`src/nowait/README.md`](src/nowait/README.md) for the control-loop API. `tests/test_nowait.py` checks that
 its decision rules match the code behind the paper's results on the released tables.
 
 ## Layout
 
 | Path | Content |
 |---|---|
-| `src/dontwait/` | Installable scheduler library (wall-clock, background planner calls) and `dontwait` command line |
+| `src/nowait/` | Installable scheduler library (wall-clock, background planner calls) and `nowait` command line |
 | `src/s15/` | Research code behind the paper: scheduler and evaluation loop: latency injection (`brain.py`), request timing and horizon rules (`prefetch.py`), plan cache, adoption and re-grounding (`loop.py`), completion detector (`detector.py`), planners (`vlm_planner.py`, `synth_planner.py`), grounder (`vlm_grounder.py`), RoboMME adapter (`robomme_io.py`), runner (`run.py`) |
 | `tables/` | Calibration tables: subtask-duration quantiles, planner accuracy tables `a(k, j)` and `a_now(k)`, subtask counts |
 | `configs/` | Example experiments (oracle plan content; 8B planner) |

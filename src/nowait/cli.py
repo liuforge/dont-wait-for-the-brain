@@ -1,4 +1,4 @@
-"""Command line: ``dontwait analyze`` (offline waiting estimate) and ``dontwait calibrate`` (duration tables)."""
+"""Command line: ``nowait analyze`` (offline waiting estimate) and ``nowait calibrate`` (duration tables)."""
 from __future__ import annotations
 
 import argparse
@@ -9,8 +9,8 @@ from .analyze import analyze, calibrate, load_episodes
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="dontwait", description=__doc__)
-    p.add_argument("--version", action="version", version=f"dontwait {__version__}")
+    p = argparse.ArgumentParser(prog="nowait", description=__doc__)
+    p.add_argument("--version", action="version", version=f"nowait {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     a = sub.add_parser("analyze", help="estimate planner waiting from logged subtask durations")

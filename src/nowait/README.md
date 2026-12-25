@@ -1,17 +1,18 @@
-# dontwait
+# nowait
 
 Latency-aware plan prefetching and re-grounding for hierarchical robot agents: a slow (vision-)language planner writes
-subgoals, a fast policy (e.g. a VLA) executes them. `dontwait` sits in between, needs no training of either, and decides
+subgoals, a fast policy (e.g. a VLA) executes them. `nowait` sits in between, needs no training of either, and decides
 
 1. **when to request** the next plan: as soon as the current subtask could end before a request issued now returns;
 2. **how far ahead to plan**: only as far as the planner's lookahead is at least as accurate as asking later, unless
    waiting would miss the deadline (PR-deadline); or by subtask durations alone (PR-duration);
 3. **how to adopt a cached plan**: re-ground it on the current image first, because the scene may have changed.
 
-Paper and project page: <https://liuforge.github.io/dont-wait-for-the-brain/>. The core has no dependencies.
+Paper and project page: <https://liuforge.github.io/dont-wait-for-the-brain/>. The core and the adapters have no
+dependencies.
 
 ```bash
-pip install dontwait
+pip install nowait
 ```
 
 ## Estimate the benefit from your logs (no robot needed)
@@ -23,7 +24,7 @@ Write one episode per line with the duration of each subtask in seconds, e.g. fr
 ```
 
 ```bash
-dontwait analyze episodes.jsonl --latency 1 3 6 20
+nowait analyze episodes.jsonl --latency 1 3 6 20
 ```
 
 It calibrates duration quantiles on half of each task's episodes, replays the other half and reports how much
@@ -33,7 +34,7 @@ content, so it measures the time cost only.
 ## Use it in a control loop
 
 ```python
-from dontwait import Scheduler, Subgoal, Tables
+from nowait import Scheduler, Subgoal, Tables
 
 def planner(obs, req):            # runs in a background thread
     # req.current is None: return the subgoal to execute now (req.num == 1)
@@ -43,7 +44,7 @@ def planner(obs, req):            # runs in a background thread
 def grounder(obs, sg):            # optional: refresh a cached plan's targets on the current image
     return Subgoal(sg.text, {"target": my_grounder.locate(obs, sg.text)})
 
-tables = Tables.from_dir("tables/")                     # from `dontwait calibrate`
+tables = Tables.from_dir("tables/")                     # from `nowait calibrate`
 with Scheduler(planner, tables, task="pick_place", latency=6.0, mode="duration", grounder=grounder) as sched:
     sched.start(robot.observe())
     while not sched.finished:
@@ -61,6 +62,31 @@ Modes: `"duration"` needs only duration tables. `"deadline"` (PR-deadline, the p
 `deadline=` (s) and accuracy tables: `acc[task]["k{0,1,2}:{j}"]`, the accuracy of the j-th lookahead subgoal requested
 during subtask stage k, and `acc_now[task]["k{0,1,2}"]`, the accuracy of asking at the subtask itself, both measured
 on validation runs of your planner. `"reactive"` disables prefetching (the baseline).
+
+## Adapters
+
+`nowait.adapters` connects common components without extra dependencies:
+
+```python
+from nowait.adapters import OpenAIPlanner, OpenAIGrounder, OpenPIPolicy, LeRobotPolicy
+
+# any OpenAI-compatible endpoint with image input: vLLM, SGLang, LM Studio, Ollama (/v1), hosted APIs
+planner  = OpenAIPlanner("http://localhost:8000/v1", "Qwen/Qwen3-VL-8B-Instruct",
+                         instruction="put the red cube in the bowl", image_key="image")
+grounder = OpenAIGrounder("http://localhost:8000/v1", "Qwen/Qwen3-VL-8B-Instruct",
+                          image_key="image", coords="norm1000")      # Qwen3-VL answers in 0-1000 coordinates
+
+policy = OpenPIPolicy(host="localhost", port=8001)    # openpi policy server; subgoal text sent as the prompt
+# or: policy = LeRobotPolicy(lerobot_policy)          # SmolVLA, pi0, ...; subgoal text sent as the task
+
+sg = sched.step(obs, subtask_done=detector(obs))
+action = None if sg is None else policy(obs, sg)      # drops the old action chunk when the subgoal changes
+```
+
+The planner prompt, the reply parser and the grounding prompt are replaceable (`prompt=`, `parse=`); images may be
+numpy arrays, PIL images, encoded bytes or file paths. `examples/robot_loop.py` runs the whole loop, with a scripted
+planner or a served VLM. The openpi client comes from the official repository:
+`pip install "openpi-client @ git+https://github.com/Physical-Intelligence/openpi#subdirectory=packages/openpi-client"`.
 
 ## Limits
 

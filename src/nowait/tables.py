@@ -1,7 +1,7 @@
 """Calibration tables used by the scheduler.
 
 All times are in seconds. The tables released with the paper store subtask durations in control steps at 20 Hz;
-load them with ``Tables.from_dir(path, hz=20)``. Tables written by ``dontwait calibrate`` carry
+load them with ``Tables.from_dir(path, hz=20)``. Tables written by ``nowait calibrate`` carry
 ``"_meta": {"unit": "s"}`` and need no conversion.
 """
 from __future__ import annotations

@@ -1,6 +1,6 @@
-"""dontwait: latency-aware plan prefetching and re-grounding for hierarchical VLA agents.
+"""nowait: latency-aware plan prefetching and re-grounding for hierarchical VLA agents.
 
-    from dontwait import Scheduler, Subgoal, Tables
+    from nowait import Scheduler, Subgoal, Tables
 """
 from .scheduler import PlanRequest, Scheduler, Subgoal
 from .tables import Tables

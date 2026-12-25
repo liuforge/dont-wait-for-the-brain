@@ -1,4 +1,4 @@
-"""Tests for the dontwait package: equivalence with the paper's code, the scheduler state machine, offline analysis."""
+"""Tests for the nowait package: equivalence with the paper's code, the scheduler state machine, offline analysis."""
 import json
 import sys
 from concurrent.futures import Future
@@ -9,10 +9,10 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from dontwait import PlanRequest, Scheduler, Subgoal, Tables  # noqa: E402
-from dontwait import rules  # noqa: E402
-from dontwait.analyze import analyze, calibrate, quantile, replay  # noqa: E402
-from dontwait.cli import main  # noqa: E402
+from nowait import PlanRequest, Scheduler, Subgoal, Tables  # noqa: E402
+from nowait import rules  # noqa: E402
+from nowait.analyze import analyze, calibrate, quantile, replay  # noqa: E402
+from nowait.cli import main  # noqa: E402
 from s15.prefetch import LookupPrefetcher  # noqa: E402
 
 T = ROOT / "tables"

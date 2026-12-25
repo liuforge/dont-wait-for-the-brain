@@ -74,7 +74,7 @@ class Scheduler:
         self.adapt_latency, self.latency_ema, self.watchdog = adapt_latency, latency_ema, watchdog
         self.clock = clock
         self._own_executor = executor is None
-        self.executor = executor or ThreadPoolExecutor(max_workers=2, thread_name_prefix="dontwait")
+        self.executor = executor or ThreadPoolExecutor(max_workers=2, thread_name_prefix="nowait")
         self.events: list[dict] = []
         self._reset()
 

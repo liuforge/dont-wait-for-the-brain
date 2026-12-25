@@ -1,6 +1,6 @@
 """Decision rules of the paper, as pure functions of the tables and the current timing (seconds).
 
-These reproduce ``s15.prefetch.LookupPrefetcher`` (the code behind the paper's results); tests/test_dontwait.py checks
+These reproduce ``s15.prefetch.LookupPrefetcher`` (the code behind the paper's results); tests/test_nowait.py checks
 that both give the same decisions on the released tables.
 """
 from __future__ import annotations
