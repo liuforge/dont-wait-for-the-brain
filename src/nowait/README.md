@@ -8,7 +8,8 @@ subgoals, a fast policy (e.g. a VLA) executes them. `nowait` sits in between, ne
    waiting would miss the deadline (PR-deadline); or by subtask durations alone (PR-duration);
 3. **how to adopt a cached plan**: re-ground it on the current image first, because the scene may have changed.
 
-Paper and project page: <https://liuforge.github.io/dont-wait-for-the-brain/>. The core and the adapters have no
+Paper: [arXiv:2612.41960](https://arxiv.org/abs/2612.41960); project page:
+<https://liuforge.github.io/dont-wait-for-the-brain/>. The core and the adapters have no
 dependencies.
 
 ```bash
@@ -97,10 +98,10 @@ are from simulation (RoboMME); real-robot behaviour depends on your completion s
 ## Citation
 
 ```bibtex
-@article{liu2027dontwait,
+@article{liu2026dontwait,
   title   = {Don't Wait for the Brain: Latency-Aware Plan Prefetching and Re-grounding for Hierarchical VLA Agents},
   author  = {Liu, Junyan and Peng, Cheng and Hu, Song and Zou, Kun and Huang, Peijie and Zhang, Bowen and Peng, Xiaojiang and Tsoi, Ah Chung},
-  journal = {arXiv preprint},
-  year    = {2027}
+  journal = {arXiv preprint arXiv:2612.41960},
+  year    = {2026}
 }
 ```
